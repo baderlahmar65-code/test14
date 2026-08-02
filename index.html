@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing Plans</title>
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f5f5f5;
+}
+
+.pricing-section {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.pricing-section__heading {
+  margin: 0 0 24px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.pricing {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  background-color: #fff;
+  box-shadow: 0 0 10px #ccc;
+  padding: 20px;
+  text-align: left;
+  border-radius: 4px;
+}
+
+.pricing__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.pricing__price {
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: green;
+}
+
+.pricing__features {
+  flex: 1;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.pricing__features li {
+  padding: 8px 4px;
+  border-bottom: 1px solid #eee;
+}
+
+.pricing__features li:last-child {
+  border-bottom: none;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  background: blue;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  margin-top: auto;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: darkblue;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #0044cc;
+  outline-offset: 2px;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  background: #888;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 16px 12px;
+  }
+
+  .pricing-section__heading {
+    font-size: 24px;
+  }
+
+  .pricing {
+    max-width: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<section class="pricing-section" aria-labelledby="pricing-heading">
+  <h1 id="pricing-heading" class="pricing-section__heading">Choose Your Plan</h1>
+  <div class="pricing-grid" id="pricing-grid" role="list"></div>
+</section>
+
+<script>
+const pricingPlans = [
+  {
+    id: 'basic',
+    title: 'Basic Plan',
+    price: '$9.99',
+    period: '/month',
+    features: ['1 GB Storage', 'Basic Support', 'All Core Features'],
+    buttonLabel: 'Start Trial',
+    action: 'trial'
+  },
+  {
+    id: 'pro',
+    title: 'Pro Plan',
+    price: '$19.99',
+    period: '/month',
+    features: ['10 GB Storage', 'Priority Support', 'All Core Features', 'Advanced Analytics'],
+    buttonLabel: 'Get Pro',
+    action: 'subscribe',
+    featured: true
+  },
+  {
+    id: 'enterprise',
+    title: 'Enterprise',
+    price: '$49.99',
+    period: '/month',
+    features: ['Unlimited Storage', '24/7 Dedicated Support', 'All Core Features', 'Custom Integrations', 'SLA Guarantee'],
+    buttonLabel: 'Contact Sales',
+    action: 'contact'
+  }
+];
+
+function createPricingCard(plan) {
+  const card = document.createElement('article');
+  card.className = 'pricing';
+  card.setAttribute('role', 'listitem');
+  card.setAttribute('aria-labelledby', `plan-title-${plan.id}`);
+
+  const title = document.createElement('h2');
+  title.className = 'pricing__title';
+  title.id = `plan-title-${plan.id}`;
+  title.textContent = plan.title;
+
+  const price = document.createElement('p');
+  price.className = 'pricing__price';
+  price.innerHTML = `<span aria-label="${plan.price} per month">${plan.price} ${plan.period}</span>`;
+
+  const featuresList = document.createElement('ul');
+  featuresList.className = 'pricing__features';
+  featuresList.setAttribute('aria-label', `${plan.title} features`);
+
+  plan.features.forEach(function (feature) {
+    const item = document.createElement('li');
+    item.textContent = feature;
+    featuresList.appendChild(item);
+  });
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn';
+  button.textContent = plan.buttonLabel;
+  button.setAttribute('aria-label', `${plan.buttonLabel} for ${plan.title}`);
+  button.addEventListener('click', function () {
+    handlePlanAction(plan);
+  });
+
+  card.append(title, price, featuresList, button);
+  return card;
+}
+
+function handlePlanAction(plan) {
+  const messages = {
+    trial: `Starting free trial for ${plan.title}...`,
+    subscribe: `Subscribing to ${plan.title}...`,
+    contact: `Opening contact form for ${plan.title}...`
+  };
+
+  alert(messages[plan.action] || `Selected ${plan.title}`);
+}
+
+function renderPricingCards(plans, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  container.replaceChildren();
+
+  plans.forEach(function (plan) {
+    container.appendChild(createPricingCard(plan));
+  });
+}
+
+renderPricingCards(pricingPlans, 'pricing-grid');
+</script>
+
+</body>
+</html>
